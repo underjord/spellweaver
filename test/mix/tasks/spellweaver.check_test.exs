@@ -58,6 +58,33 @@ defmodule Mix.Tasks.Spellweaver.CheckTest do
         assert :ok = Mix.Tasks.Spellweaver.Check.run(["--cspell-version", "9.2.0", dir])
       end)
 
+    # Either freshly installed or reused from an earlier run.
     assert output =~ "installed cspell@9.2.0"
+  end
+
+  @tag :tmp_dir
+  test "cspell is not downloaded again when the version is already installed", %{tmp_dir: dir} do
+    File.write!(Path.join(dir, "myfile.txt"), "hello world")
+
+    File.write!(Path.join(dir, ".cspell.json"), """
+    {
+      "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+      "version": "0.2",
+      "language": "en",
+      "words": []
+    }
+    """)
+
+    capture_io(fn ->
+      assert :ok = Mix.Tasks.Spellweaver.Check.run(["--cspell-version", "9.3.0", dir])
+    end)
+
+    output =
+      capture_io(fn ->
+        assert :ok = Mix.Tasks.Spellweaver.Check.run(["--cspell-version", "9.3.0", dir])
+      end)
+
+    assert output =~ "Using installed cspell@9.3.0"
+    refute output =~ "bun add"
   end
 end

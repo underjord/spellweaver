@@ -48,3 +48,24 @@ Example CI configuration (GitHub Actions):
 - name: Run spell checker
   run: mix spellweaver.check --cspell-version 9.4.0
 ```
+
+### Caching cspell and its dictionaries
+
+cspell and its dictionary packages are downloaded on the first run and stored
+in `priv/bun` inside the spellweaver dependency, so in a project using
+spellweaver that is `deps/spellweaver/priv/bun`. Later runs reuse that install
+without touching the network as long as the requested cspell version matches
+the installed one.
+
+In CI, cache that directory to avoid downloading on every build:
+
+```yaml
+- name: Cache cspell
+  uses: actions/cache@v4
+  with:
+    path: deps/spellweaver/priv/bun
+    key: cspell-${{ runner.os }}-9.4.0
+```
+
+If you already cache all of `deps`, this is covered. A version given as a tag
+or range, such as `latest`, is always resolved again by Bun.
