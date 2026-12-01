@@ -22,6 +22,7 @@ defmodule Mix.Tasks.Spellweaver.Check do
     File.mkdir_p(working_dir)
 
     {cspell_version, remaining_args} = extract_cspell_version(args)
+    cspell_package = "cspell@#{cspell_version}"
 
     {target_dir, args} =
       case remaining_args do
@@ -38,7 +39,7 @@ defmodule Mix.Tasks.Spellweaver.Check do
         args ++
         [target_dir]
 
-    with 0 <- add(~w(#{cspell_version} --cwd=#{working_dir})),
+    with :ok <- ensure_installed(cspell_package, cspell_version, working_dir),
          :ok <- create_script(working_dir),
          # Options are found here, both docs and --help are lying
          # https://github.com/streetsidesoftware/cspell/tree/main/packages/cspell#options
@@ -62,6 +63,36 @@ defmodule Mix.Tasks.Spellweaver.Check do
       defdelegate decode!(data), to: Jason
   end
 
+  # Downloading cspell pulls in all of its dictionary packages, so we only do
+  # it when the requested version is not already in place. That makes repeat
+  # runs work offline and lets CI cache the install directory.
+  defp ensure_installed(cspell_package, cspell_version, working_dir) do
+    if installed_version(working_dir) == cspell_version do
+      Mix.shell().info("Using installed #{cspell_package}")
+      :ok
+    else
+      case add(~w(#{cspell_package} --cwd=#{working_dir})) do
+        0 -> :ok
+        status -> status
+      end
+    end
+  end
+
+  # Only an exact version can match, so tags and ranges like "latest" or "^9"
+  # are always resolved again by Bun.
+  defp installed_version(working_dir) do
+    with true <- File.exists?(Path.join(working_dir, "package.json")),
+         {:ok, contents} <-
+           File.read(Path.join(working_dir, "node_modules/cspell/package.json")),
+         %{"version" => version} <- decode!(contents) do
+      version
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+
   defp create_script(working_dir) do
     pkg_path = Path.join(working_dir, "package.json")
 
@@ -79,12 +110,12 @@ defmodule Mix.Tasks.Spellweaver.Check do
   defp extract_cspell_version(args) do
     case OptionParser.parse(args, strict: [cspell_version: :string]) do
       {[cspell_version: version], remaining_args, _errors} ->
-        {"cspell@#{version}", remaining_args}
+        {version, remaining_args}
 
       _ ->
         # We default to 9.4.0 because 9.6.0 is broken at the time of writing
         # and 9.5.0 was never released.
-        {"cspell@9.4.0", args}
+        {"9.4.0", args}
     end
   end
 

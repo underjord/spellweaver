@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `spellweaver.check` no longer runs `bun add` when the requested cspell
+  version is already installed, so cspell and its dictionaries are not
+  fetched again on every run. Documented which directory to cache in CI.
+
 ## v0.1.8
 
 - Include `priv/bun/package.json` in the published hex package so
