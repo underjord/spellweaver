@@ -62,7 +62,7 @@ defmodule Spellweaver.MixProject do
   defp deps do
     [
       {:jason, "~> 1.0", optional: true},
-      {:bun, "~> 1.0"},
+      {:bun, "~> 1.0 or ~> 2.0"},
       {:igniter, "~> 0.6", optional: true},
       {:ex_doc, "~> 0.31", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.0", only: [:dev, :test], runtime: false},
