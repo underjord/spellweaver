@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## v0.1.9
 
 - `spellweaver.check` no longer runs `bun add` when the requested cspell
   version is already installed, so cspell and its dictionaries are not
   fetched again on every run. Documented which directory to cache in CI.
+- Allow `bun` 2.x as well as 1.x. bun 2.0 only changed its own Mix tasks,
+  which spellweaver does not use.
+- Refresh deps.
 
 ## v0.1.8
 
