@@ -71,10 +71,22 @@ defmodule Mix.Tasks.Spellweaver.Check do
       Mix.shell().info("Using installed #{cspell_package}")
       :ok
     else
+      ensure_package_json(working_dir)
+
       case add(~w(#{cspell_package} --cwd=#{working_dir})) do
         0 -> :ok
         status -> status
       end
+    end
+  end
+
+  # Without a package.json here Bun walks up the directory tree and installs
+  # into the first parent project that has one.
+  defp ensure_package_json(working_dir) do
+    pkg_path = Path.join(working_dir, "package.json")
+
+    if not File.exists?(pkg_path) do
+      File.write!(pkg_path, "{}\n")
     end
   end
 

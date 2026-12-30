@@ -39,7 +39,7 @@ defmodule Spellweaver.MixProject do
     [
       name: :spellweaver,
       licenses: ["Apache-2.0"],
-      files: ~w(lib priv/.cspell.json priv/bun/package.json mix.exs README* LICENSE* CHANGELOG*),
+      files: ~w(lib priv/.cspell.json mix.exs README* LICENSE* CHANGELOG*),
       links: %{"GitHub" => "https://github.com/underjord/spellweaver"}
     ]
   end
